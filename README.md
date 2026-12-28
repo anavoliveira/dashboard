@@ -1,0 +1,32 @@
+# Bancada
+
+Painel local para acompanhar e disparar agentes (Claude Code, Devin) no trabalho, com uma ponte em PowerShell que roda no Windows.
+
+- `bancada.html`: o painel, abre no Edge ou no Chrome.
+- `ponte/`: a ponte local (`ponte.ps1`), o atalho para ligar (`iniciar-ponte.cmd`) e a configuração (`ponte.config.json`).
+- `skill/bancada/SKILL.md`: a skill para o Claude Code.
+
+## Como ligar
+
+```text
+
+1. Extraia este zip numa pasta sua, por exemplo Documentos\Bancada.
+2. Se o Windows avisar que os arquivos vieram da internet: botão direito em
+   ponte\ponte.ps1 e em ponte\iniciar-ponte.cmd > Propriedades > marque Desbloquear > OK.
+3. Crie a pasta bancada-dados dentro da sua pasta de usuário
+   (cole %USERPROFILE% na barra do Explorador de Arquivos para chegar lá).
+4. Abra ponte\ponte.config.json no Bloco de Notas. Em "pastasRepos", troque o exemplo
+   pelos seus repositórios: "org/repositorio": "C:\\caminho\\do\\clone".
+   Se não quiser agora, deixe assim: "pastasRepos": {}
+5. Dois cliques em ponte\iniciar-ponte.cmd. A ponte fica escondida, sem janela.
+6. Abra bancada.html no Edge ou no Chrome > Agentes > Escolher pasta > bancada-dados.
+7. Clique em Testar a ponte. O resultado diz se achou claude, devin, gh e as pastas.
+8. Para o Claude Code usar a skill na conversa: copie a pasta skill\bancada para
+   %USERPROFILE%\.claude\skills\bancada
+
+Radar dos repositórios: na tela Radar, cole a lista (um org/repositorio por linha) e salve.
+A ponte verifica nos horários da tela (de manhã e ao meio-dia) enquanto estiver ligada.
+
+Para parar a ponte: botão Parar ponte, na tela Agentes.
+Se algo der errado, o registro da ponte fica em bancada-dados\ponte.log.
+```

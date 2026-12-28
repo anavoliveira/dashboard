@@ -1,0 +1,27 @@
+{
+  "pastaDados": "%USERPROFILE%\\bancada-dados",
+  "maxParalelo": 2,
+  "intervaloSeg": 2,
+  "acompanharMin": 5,
+  "vigiarSeg": 30,
+  "pastasRepos": {
+    "org/repositorio-de-teste": "C:\\repos\\repositorio-de-teste"
+  },
+  "agentes": {
+    "claude": {
+      "exe": "claude",
+      "args": ["-p", "{promptText}", "--add-dir", "{dados}", "--permission-mode", "acceptEdits"],
+      "argsPorTipo": {
+        "executar": ["-p", "{promptText}", "--add-dir", "{dados}", "--permission-mode", "acceptEdits",
+                     "--allowedTools", "Bash(git:*)", "Bash(gh pr:*)", "Bash(gh run:*)", "Bash(gh workflow:*)"],
+        "validar": ["-p", "{promptText}", "--add-dir", "{dados}", "--permission-mode", "acceptEdits",
+                    "--allowedTools", "Bash(gh run:*)", "Bash(aws sts get-caller-identity:*)", "Bash(aws s3 ls:*)",
+                    "Bash(aws sagemaker:*)", "Bash(aws logs:*)", "Bash(aws cloudwatch:*)"]
+      }
+    },
+    "devin": {
+      "exe": "devin",
+      "args": ["--prompt-file", "{promptFile}", "--permission-mode", "accept-edits", "--respect-workspace-trust", "false", "-p"]
+    }
+  }
+}
