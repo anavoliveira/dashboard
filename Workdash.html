@@ -365,7 +365,8 @@ function taskDetail(t){
    repoHist(t)+timeBox(t)+'<details'+(S.ui.avulso?' open':'')+'><summary class="muted" style="cursor:pointer" data-a="avulso">Pedido avulso a um agente</summary>'+agentBox('tarefa',t)+'</details>'+taskTestes(t)+prSection(t)+runSection(t)+
    '<div><h2 style="margin-bottom:6px">Links</h2>'+(t.links.length?t.links.map(function(l,i){var u=safeUrl(l.url);return '<div class="sub"><span class="txt">'+(u?'<a href="'+h(u)+'" target="_blank" rel="noopener">'+h(l.label||u)+'</a>':h(l.label))+' <span class="muted">'+h(l.url)+'</span></span><button class="x" aria-label="Remover link" data-a="linkDel" data-id="'+t.id+'" data-i="'+i+'">✕</button></div>'}).join(''):'<div class="empty">Nenhum link.</div>')+
    '<form class="row" data-submit="linkAdd" data-id="'+t.id+'" style="margin-top:6px"><input class="in" name="label" aria-label="Nome do link" placeholder="Nome (PR, teste, doc)" style="flex:1 1 120px"><input class="in" name="url" aria-label="Endereço" placeholder="https://…" style="flex:2 1 180px"><button class="btn sm">Adicionar</button></form></div>'+
-   '<label class="f">Anotações<textarea class="in" style="min-height:110px" data-bind="task.notes" data-id="'+t.id+'">'+h(t.notes)+'</textarea></label>'+
+   '<label class="f">Descrição<textarea class="in" style="min-height:80px" data-bind="task.notes" data-id="'+t.id+'" placeholder="Pode ser curta. O gerente completa com você ao refinar.">'+h(t.notes)+'</textarea></label>'+
+   (t.refino?'<label class="f">Descrição completa, feita com o gerente<textarea class="in" style="min-height:260px" data-bind="task.refino" data-id="'+t.id+'">'+h(t.refino)+'</textarea></label>':'')+
    (dgs.length||used.length?'<div class="muted">'+(dgs.length?'Desenhos: '+dgs.map(dgNome).join(', ')+'. ':'')+(used.length?'Pendência de: '+h(used.map(function(m){return m.title}).join(', '))+'.':'')+'</div>':'')+
    '<div><button class="btn sm danger" data-a="taskDel" data-id="'+t.id+'">Excluir história</button></div>'+
   '</section>';
@@ -524,7 +525,7 @@ VIEWS.search=function(){
   var res=[];
   function test(fields){var all=norm(fields.join(' \n '));return terms.every(function(t){return all.indexOf(t)>=0})}
   S.meetings.forEach(function(m){var f=[m.title,m.pauta,m.ata];if(test(f))res.push({kind:'Reunião',title:m.title+' · '+fmtDay(m.date),snip:snippet(m.ata+'\n'+m.pauta+'\n'+m.title,terms),a:'openMeeting',id:m.id,score:m.ata?2:1})});
-  S.tasks.forEach(function(t){var f=[t.title,t.notes,t.subtasks.map(function(s){return s.t+' '+s.subs.map(function(x){return x.t}).join(' ')}).join(' '),t.links.map(function(l){return l.label+' '+l.url}).join(' ')];if(test(f))res.push({kind:'História',title:t.title,snip:snippet(f.join(' · '),terms),a:'openTask',id:t.id,score:1})});
+  S.tasks.forEach(function(t){var f=[t.title,t.notes,t.refino||'',t.subtasks.map(function(s){return s.t+' '+s.subs.map(function(x){return x.t}).join(' ')}).join(' '),t.links.map(function(l){return l.label+' '+l.url}).join(' ')];if(test(f))res.push({kind:'História',title:t.title,snip:snippet(f.join(' · '),terms),a:'openTask',id:t.id,score:1})});
   S.workflows.forEach(function(w){if(test([w.name,w.repo,S.runs.filter(function(r){return r.wfId===w.id}).map(function(r){return r.note}).join(' ')]))res.push({kind:'Teste',title:w.name,snip:h(w.repo),a:'go',v:'tests',score:1})});
   S.projects.forEach(function(pj){var f=[pj.name,pj.objetivo,pj.descricao,pj.tags.join(' '),pj.repos.map(function(r){return r.label+' '+r.url}).join(' '),pj.aws.map(function(a){return a.nome+' '+a.id}).join(' ')];if(test(f))res.push({kind:'Feature',title:pj.name,snip:snippet(f.join(' · '),terms),a:'openProject',id:pj.id,score:1})});
   S.testes.forEach(function(x){var f=[x.name,x.descricao,x.repo,x.branch,x.clickup].concat(x.subtests.map(function(s){return s.t+' '+s.ev.map(function(e){return e.label+' '+e.url}).join(' ')}));if(test(f))res.push({kind:'Teste',title:x.name,snip:snippet(f.join(' · '),terms),a:'openTeste',id:x.id,score:1})});
@@ -883,7 +884,7 @@ function describeOp(o){var d=o.dados||{};switch(o.op){
 function itemContext(alvo){var L=[];var t=alvo&&alvo.tipo!=='projeto'?byId(S.tasks,alvo.id):null;var pj=alvo&&alvo.tipo==='projeto'?byId(S.projects,alvo.id):(t?byId(S.projects,t.projectId):null);
   if(pj){L.push('Feature: '+pj.name+' (id '+pj.id+'), situação '+PST[pj.status]);if(pj.objetivo)L.push('Objetivo: '+pj.objetivo);if(pj.descricao)L.push('Descrição: '+pj.descricao);if(pj.repos.length)L.push('Repositórios: '+pj.repos.map(function(r){return r.label}).join(', '));if(pj.aws.length)L.push('Contas AWS (nome e ID): '+pj.aws.map(function(a){return a.nome+' '+a.id}).join(', '));
     if(alvo.tipo==='projeto'){var ts=S.tasks.filter(function(x){return x.projectId===pj.id});if(ts.length)L.push('Histórias da feature:\n'+ts.map(function(x){return '- '+x.title+' (id '+x.id+', '+STATUS[x.status]+')'}).join('\n'))}}
-  if(t){L.push('História: '+t.title+' (id '+t.id+'), situação '+STATUS[t.status]);if(t.notes)L.push('Anotações: '+t.notes);if(t.subtasks.length)L.push('Tarefas da história (com subtarefas):\n'+t.subtasks.map(function(s){return '- '+(s.done?'[feita] ':'[aberta] ')+s.t+' (tarefa, id '+s.id+')'+s.subs.map(function(x){return '\n    - '+(x.done?'[feita] ':'[aberta] ')+x.t+' (subtarefa, id '+x.id+')'}).join('')}).join('\n'));if(t.prs.length)L.push('PRs: '+t.prs.map(function(p){return p.title+' '+p.url+' ('+PRLBL[p.state]+')'}).join('; '))}
+  if(t){L.push('História: '+t.title+' (id '+t.id+'), situação '+STATUS[t.status]);if(t.notes)L.push('Anotações: '+t.notes);if(t.refino)L.push('Descrição completa: '+t.refino);if(t.subtasks.length)L.push('Tarefas da história (com subtarefas):\n'+t.subtasks.map(function(s){return '- '+(s.done?'[feita] ':'[aberta] ')+s.t+' (tarefa, id '+s.id+')'+s.subs.map(function(x){return '\n    - '+(x.done?'[feita] ':'[aberta] ')+x.t+' (subtarefa, id '+x.id+')'}).join('')}).join('\n'));if(t.prs.length)L.push('PRs: '+t.prs.map(function(p){return p.title+' '+p.url+' ('+PRLBL[p.state]+')'}).join('; '))}
   if(alvo&&alvo.subId&&t){var s=byId(t.subtasks,alvo.subId);if(s)L.push('Foco nesta tarefa: '+s.t+' (id '+s.id+')')}
   return L.join('\n\n')}
 function buildInstr(job){var L=['Tipo de pedido: '+job.tipo+' ('+TIPOLBL[job.tipo]+')'];if(job.pedido)L.push('Pedido da Ana: '+job.pedido);
@@ -1197,7 +1198,7 @@ var _onStatus=agOnStatus;agOnStatus=function(j){_onStatus(j);if(j.tipo==='editar
 /* ---------- time de agentes: gerente por história ---------- */
 var TM={aws:{},ok:false,abertas:[],res:{},st:{},gasto:{},pedido:{}};
 var TMLBL={planejando:['run','Refinando'],planejada:['ok','Plano pronto'],executando:['run','Executando'],esperando:['part','Esperando você ou algo externo'],pausada:['wait','Pausada'],concluida:['ok','Concluída']};
-var TMAG=[['gerente','Gerente'],['engenheiro','Engenheiro'],['devops','DevOps'],['validador-aws','Validador AWS'],['revisor-final','Revisor final']];
+var TMAG=[['gerente','Gerente'],['engenheiro','Engenheiro de ML'],['devops','DevOps'],['validador-aws','Validador AWS'],['revisor-final','Revisor final']];
 function fmtMin(m){m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+'h'+(m%60?pad(m%60):'')}
 function tmGasto(csv){var g={},tot=0;String(csv||'').split(/\r?\n/).slice(1).forEach(function(l){var c=l.split(';'),n=parseFloat(c[3]);if(c.length<4||!isFinite(n))return;g[c[2]]=(g[c[2]]||0)+n;tot+=n});return {por:g,tot:tot}}
 async function tmPoll(){
@@ -1303,6 +1304,8 @@ function tfTodas(){var out=[];S.tasks.forEach(function(t){t.subtasks.forEach(fun
 function tfPainel(){return S.ui.painel==='agentes'||S.ui.painel==='tudo'?S.ui.painel:'meu'}
 /* no meu painel entram as minhas e as dos agentes que esperam a minha validação */
 function tfVe(x){if(!quemOk(x.t))return false;var p=tfPainel();if(p==='tudo')return true;if(p==='agentes')return !!x.s.quem;return x.s.quem?x.st==='validar':!x.t.personId||!!S.ui.quem}
+/* tarefas que ainda precisam terminar antes desta */
+function tfEspera(t,s){if(tfSt(s)!=='todo'||!Array.isArray(s.depende))return '';var l=s.depende.map(function(id){return t.subtasks.filter(function(x){return x!==s&&(x.id===id||x.agId===id)})[0]}).filter(function(x){return x&&(tfSt(x)==='todo'||tfSt(x)==='doing')});return l.length?'<span class="muted">Espera: '+l.map(function(x){return h(x.t)}).join(' · ')+'</span>':''}
 function tfLinks(s){return (s.links||[]).map(function(l){var u=safeUrl(l.url);return u?'<a href="'+h(u)+'" target="_blank" rel="noopener">'+h(l.label||u)+'</a>':h(l.label)}).join(' · ')}
 function tfValida(x){var d=' data-id="'+x.t.id+'" data-sid="'+x.s.id+'"';if(x.st!=='validar')return '';
   return S.ui.devolver===x.s.id?'<form class="row" data-submit="tfDevolver"'+d+'><input class="in" id="tfmot" name="motivo" required aria-label="O que precisa mudar" placeholder="O que precisa mudar?" style="flex:1 1 140px;min-height:32px;padding:4px 10px"><button class="btn primary sm">Devolver</button><button type="button" class="btn link sm" data-a="tfDevAbrir" data-sid="">Cancelar</button></form>':
@@ -1311,7 +1314,7 @@ function tfCard(x){var s=x.s,pj=byId(S.projects,x.t.projectId),l=tfLinks(s),n=s.
   return '<div class="item" draggable="true" data-id="'+x.t.id+'" data-sid="'+s.id+'" style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><span style="font-weight:500">'+h(s.t)+'</span>'+
    '<button class="btn link sm" style="text-align:left;justify-content:flex-start;padding:0;min-height:0;white-space:normal" data-a="openTask" data-id="'+x.t.id+'">'+h(x.t.title)+'</button>'+
    '<span class="muted">'+[s.quem?'🤖 '+h(tfQuem(s.quem)):x.t.personId?h(pessoaNome(x.t)):'',pj?h(pj.name):'',n?s.subs.filter(function(y){return y.done}).length+' de '+n+' subtarefas':'',s.done?h(fmtDay(String(s.doneAt).slice(0,10))):''].filter(Boolean).join(' · ')+'</span>'+
-   (s.nota?'<span style="font-size:13px;white-space:pre-line">'+h(s.nota)+'</span>':'')+(l?'<span style="font-size:13px;overflow-wrap:anywhere">'+l+'</span>':'')+
+   tfEspera(x.t,s)+(s.nota?'<span style="font-size:13px;white-space:pre-line">'+h(s.nota)+'</span>':'')+(l?'<span style="font-size:13px;overflow-wrap:anywhere">'+l+'</span>':'')+
    (s.volta&&x.st!=='done'?'<span class="muted">Devolvida: '+h(s.volta)+'</span>':'')+tfValida(x)+'</div>'}
 function tfQuemOpts(v){return [['','Eu']].concat(TMAG).map(function(a){return '<option value="'+a[0]+'"'+((v||'')===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')}
 function tfQuadro(){
@@ -1341,7 +1344,7 @@ A.tfLinkDel=function(el){var x=tfAcha(el);if(x)x.s.links.splice(+el.dataset.i,1)
 /* dentro da história */
 function tfExtra(t,s){var st=tfSt(s),d=' data-id="'+t.id+'" data-sid="'+s.id+'"';
   return '<div class="row" style="margin:6px 0"><select class="in" aria-label="Situação da tarefa" data-change="tfStatus"'+d+' style="min-height:32px;padding:4px 10px">'+Object.keys(TFST).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+TFST[k]+'</option>'}).join('')+'</select><select class="in" aria-label="Quem faz" data-change="tfQuem"'+d+' style="min-height:32px;padding:4px 10px">'+tfQuemOpts(s.quem)+'</select></div>'+
-   (s.nota?'<div style="font-size:13px;white-space:pre-line">'+h(s.nota)+'</div>':'')+(s.volta&&st!=='done'?'<div class="muted">Devolvida: '+h(s.volta)+'</div>':'')+
+   tfEspera(t,s)+(s.nota?'<div style="font-size:13px;white-space:pre-line">'+h(s.nota)+'</div>':'')+(s.volta&&st!=='done'?'<div class="muted">Devolvida: '+h(s.volta)+'</div>':'')+
    (s.links||[]).map(function(l,i){return '<div class="row" style="font-size:13px;gap:4px"><span style="overflow-wrap:anywhere">'+tfLinks({links:[l]})+'</span><button class="x" aria-label="Remover link" data-a="tfLinkDel"'+d+' data-i="'+i+'">✕</button></div>'}).join('')+tfValida({t:t,s:s,st:st})+
    '<details><summary class="muted" style="cursor:pointer">+ Link de PR ou commit</summary><form class="row" data-submit="tfLink"'+d+' style="margin-top:6px"><input class="in" name="label" aria-label="Nome do link" placeholder="PR, commit" style="flex:1 1 90px;min-height:32px;padding:4px 10px"><input class="in" name="url" required aria-label="Endereço" placeholder="https://…" style="flex:2 1 150px;min-height:32px;padding:4px 10px"><button class="btn sm">Adicionar</button></form></details>'}
 /* ---------- tarefas que o time escreve em time/<história>/tarefas.json ---------- */
@@ -1349,18 +1352,20 @@ async function tfDecisao(t){if(!AG.ok||!/^[A-Za-z0-9]+$/.test(t.id))return;
   try{await fsWrite('time/'+t.id+'/validacao.json',JSON.stringify({em:nowISO(),tarefas:t.subtasks.filter(function(s){return s.quem}).map(function(s){var st=tfSt(s);return {id:s.agId||s.id,t:s.t,situacao:st==='done'?'aprovada':s.volta?'devolvida':st==='validar'?'aguardando':'aberta',motivo:s.volta||''}})},null,1))}catch(e){toast('Não consegui avisar o time: '+e.message)}}
 function tfAplicar(t,arq){var l=Array.isArray(arq)?arq:arq&&Array.isArray(arq.tarefas)?arq.tarefas:[],mudou=false;
   l.slice(0,60).forEach(function(e){if(!e||!/^[A-Za-z0-9_-]{1,40}$/.test(e.id||''))return;
-    var n={id:e.id,t:str(e.t,300),quem:TMAG.some(function(a){return a[0]===e.agente})?e.agente:'agente',st:{todo:1,doing:1,validar:1}[e.status]?e.status:e.status==='done'?'validar':'todo',nota:str(e.nota,1000)||'',links:(Array.isArray(e.links)?e.links:[]).filter(function(x){return x&&/^https?:\/\//i.test(x.url||'')}).slice(0,10).map(function(x){return {label:str(x.label,120)||str(x.url,120),url:str(x.url,500)}})};
+    var n={id:e.id,t:str(e.t,300),quem:TMAG.some(function(a){return a[0]===e.agente})?e.agente:'agente',st:{todo:1,doing:1,validar:1}[e.status]?e.status:e.status==='done'?'validar':'todo',nota:str(e.nota,1000)||'',depende:(Array.isArray(e.depende)?e.depende:[]).map(String).slice(0,20),links:(Array.isArray(e.links)?e.links:[]).filter(function(x){return x&&/^https?:\/\//i.test(x.url||'')}).slice(0,10).map(function(x){return {label:str(x.label,120)||str(x.url,120),url:str(x.url,500)}})};
     var j=JSON.stringify(n),s=t.subtasks.filter(function(x){return x.id===n.id||x.agId===n.id})[0];
     if(s?s.agJson===j:(t.agFora||[]).indexOf(n.id)>=0||!n.t)return;
     if(!s){s={id:uid(),agId:n.id,t:n.t,done:false,createdAt:nowISO(),doneAt:null,subs:[],links:[]};t.subtasks.push(s)}
-    if(s.agId&&n.t)s.t=n.t;s.agJson=j;s.quem=n.quem;s.nota=n.nota;s.links=s.links||[];n.links.forEach(function(k){if(!s.links.some(function(y){return y.url===k.url}))s.links.push(k)});
+    if(s.agId&&n.t)s.t=n.t;s.agJson=j;s.quem=n.quem;s.nota=n.nota;s.depende=n.depende;s.links=s.links||[];n.links.forEach(function(k){if(!s.links.some(function(y){return y.url===k.url}))s.links.push(k)});
     /* o que a Ana já aprovou não volta sozinho */
     if(!s.done){s.status=n.st;if(n.st==='validar')delete s.volta}
     mudou=true});
   return mudou}
 async function tfLer(){var d;try{d=await fsDir(['time'],false)}catch(e){return}
   var ids=[],mudou=false;for await(var e of d.values())if(e.kind==='directory'&&byId(S.tasks,e.name))ids.push(e.name);
-  for(var i=0;i<ids.length;i++){var a=await fsReadJSON('time/'+ids[i]+'/tarefas.json'),t=byId(S.tasks,ids[i]);if(a&&t&&tfAplicar(t,a)){mudou=true;tfDecisao(t)}}
+  for(var i=0;i<ids.length;i++){var a=await fsReadJSON('time/'+ids[i]+'/tarefas.json'),t=byId(S.tasks,ids[i]);if(a&&t&&tfAplicar(t,a)){mudou=true;tfDecisao(t)}
+    /* só entra quando o gerente muda o arquivo: assim a edição da Ana no painel não se perde */
+    var de=t?await fsRead('time/'+ids[i]+'/descricao.md'):null;if(de)de=de.replace(/^\uFEFF/,'').trim().slice(0,12000);if(de&&de!==t.refinoArq){t.refinoArq=de;t.refino=de;mudou=true}}
   if(mudou){save();softRender()}}
 var _tfPoll=agPoll;agPoll=async function(){await _tfPoll();if(AG.ok&&!AG.tfBusy&&Date.now()-(AG.tfEm||0)>5000){AG.tfBusy=true;try{await tfLer()}catch(e){}AG.tfEm=Date.now();AG.tfBusy=false}};
 var _tfDel=A.subDel;A.subDel=function(el){var x=tfAcha(el),k=x&&(x.s.agId||x.s.agJson&&x.s.id);_tfDel(el);if(k&&!byId(x.t.subtasks,x.s.id)){(x.t.agFora=x.t.agFora||[]).push(k);save()}};
@@ -1444,7 +1449,7 @@ function ntGerar(){
     var b=ntProps({tipo:'história',situacao:STATUS[t.status],feature:t.projectId?lk(t.projectId):'',responsavel:dono(t),previsao:t.prazo,criada:String(t.created||'').slice(0,10),termino:t.doneAt?String(t.doneAt).slice(0,10):'',agentes:sit(t.id),tempo_agentes_min:g&&g.tot?Math.round(g.tot):''});
     b+='# '+m[t.id].nome+'\n\n'+ntTab(['Situação','Responsável','Previsão','Término','Duração'],[[STATUS[t.status],ntCel(dono(t)),prev(t.prazo,feito),ntData(t.doneAt),feito?ntDias(t.created,t.doneAt):'']]);
     if(t.projectId&&m[t.projectId])b+='\nFeature: '+lk(t.projectId)+'\n';
-    b+=ntSec('Descrição',t.notes);
+    b+=ntSec('Descrição',t.notes);if(t.refino)b+=ntSec('Descrição completa',t.refino.replace(/^(#{1,3}) /gm,'###$1 '));
     b+=ntSec('Tarefas'+(p.n?' ('+p.d+' de '+p.n+')':''),t.subtasks.map(function(s){var st=tfSt(s);return ntCaixa(s.done,s.t)+(s.quem?' ('+tfQuem(s.quem)+')':'')+(st==='doing'||st==='validar'?' · **'+TFST[st]+'**':'')+(s.done&&s.doneAt?' · '+ntData(s.doneAt):'')+(s.links||[]).map(function(l){return ' · '+ntUrl(l.label,l.url)}).join('')+(s.nota?'\n    - '+s.nota.replace(/\s*\n\s*/g,' '):'')+(s.volta&&!s.done?'\n    - Devolvida: '+s.volta.replace(/\n/g,' '):'')+(s.subs||[]).map(function(x){return '\n    '+ntCaixa(x.done,x.t)+(x.done&&x.doneAt?' · '+ntData(x.doneAt):'')}).join('')}).join('\n'));
     b+=ntSec('Repositórios',t.repos.length?ntTab(['Repositório','Papel','O que fazer'],t.repos.map(function(x){return [ntCel(x.repo),RPAPEL[x.papel]||'',ntCel(x.muda)]})):'');
     if(r||a.plano){

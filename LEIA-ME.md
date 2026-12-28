@@ -7,7 +7,7 @@ O painel (`Workdash.html`), o time de agentes e os dados ficam todos nesta pasta
 | Agente | Papel | Pode alterar |
 |---|---|---|
 | gerente | define o plano com você, estima e coordena | só os arquivos em `dados/time/` |
-| engenheiro | código, testes e PR | o repositório |
+| engenheiro (de machine learning) | código de dados, modelo e infraestrutura, testes e PR | o repositório |
 | devops | acompanha a esteira e faz merge em consumer, dev e homol | rerun e merge, com sua confirmação a cada vez; nunca `main`, nunca aprova PR |
 | validador-aws | confere a conta AWS | nada |
 | revisor-final | confere tudo no fim | nada |
@@ -26,8 +26,9 @@ O painel (`Workdash.html`), o time de agentes e os dados ficam todos nesta pasta
 1. Dois cliques em `iniciar-time.cmd`. Ele roda escondido; `parar-time.cmd` desliga.
 2. Em Contas AWS, cole o bloco de credenciais do dia em cada conta e clique em Salvar credenciais. A ponte precisa estar ligada.
 3. Abra a história no painel:
-   - **Refinar com o gerente:** abre a janela dele. Vocês definem objetivo, passos, resultado final e estimativa. Nada é executado.
+   - **Refinar com o gerente:** abre a janela dele. Vocês definem objetivo, passos, resultado final e estimativa. Nada é executado. A descrição da história pode ser uma frase genérica: o gerente pergunta o que falta e a **Descrição completa** aparece na história.
    - **Executar com o time:** aparece quando o plano está pronto. O gerente coordena os outros.
+   - **Em sequência ou em paralelo:** o gerente marca no plano o que depende de quê. Até 3 engenheiros trabalham ao mesmo tempo, cada um na própria cópia do repositório, e no fim um deles junta tudo em um PR só.
    - **Validar:** no quadro, em Tarefas, o time leva cada tarefa até a coluna Validar, com os links de PR e commit. Você aprova, e ela vai para Feito, ou devolve dizendo o que mudar. O gerente lê a sua resposta no próximo passo dele.
    - **Encerrar por hoje:** o gerente junta o status de cada agente. Espere aparecer Pausada antes de fechar a janela.
    - **Continuar tarefa:** abre uma sessão nova, que parte dos status anotados.

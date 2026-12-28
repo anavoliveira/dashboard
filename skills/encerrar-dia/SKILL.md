@@ -5,7 +5,7 @@ description: Encerra o trabalho por hoje sem perder nada. Junta o status de cada
 # Encerrar por hoje
 
 1. **Não comece nada novo.** Não faça push, PR, rerun nem deploy para "aproveitar". Esteira que já está rodando no GitHub continua sozinha: anote o link.
-2. **Peça o status a cada agente que trabalhou nesta sessão**, por SendMessage. Quem estiver no meio de algo deve parar num ponto seguro. Não chame quem não trabalhou hoje. Se um agente não responder ou não puder ser chamado, use o último relato dele e diga isso no status.
+2. **Peça o status a cada agente que trabalhou nesta sessão**, por SendMessage. Se houver mais de um engenheiro, peça a cada um. Quem estiver no meio de algo deve parar num ponto seguro. Não chame quem não trabalhou hoje. Se um agente não responder ou não puder ser chamado, use o último relato dele e diga isso no status.
    Peça: o que fez hoje, situação de cada item, o que ficou pendente, próximo passo exato, e o que está pela metade (branch, arquivos não salvos em commit, execução rodando, links).
 3. **Escreva o detalhe** em `status/<agente>.md`, acrescentando no fim, sem apagar os dias anteriores:
 

@@ -5,7 +5,7 @@ id="$1"; modo="$2"; dir="$TIME/$id"
 [[ "$id" =~ ^[A-Za-z0-9]{1,40}$ ]] && [ -d "$dir" ] || { echo "Tarefa nao encontrada."; read -r; exit 1; }
 mkdir -p "$dir/status"; rm -f "$dir/ENCERRAR" "$dir/FECHAR"
 case "$modo" in
-  refinar) t='Vamos refinar esta historia. Faca so a fase 1: defina comigo o objetivo, os passos, o resultado final e a estimativa. Se ja houver um plano, parta dele. Nao execute nada ainda.' ;;
+  refinar) t='Vamos refinar esta historia. A descricao do painel pode ser generica: comece voce, com as perguntas, e complete a descricao comigo. Faca so a fase 1: defina comigo o objetivo, os passos, o resultado final e a estimativa. Se ja houver um plano, parta dele. Nao execute nada ainda.' ;;
   executar) t='O plano esta confirmado. Leia o que foi definido e siga para a fase 2.' ;;
   continuar) t='Continue a tarefa a partir dos status que o time deixou.' ;;
   encerrar) t='A janela anterior foi fechada sem encerrar o dia. Use a skill encerrar-dia com o que esta registrado nos arquivos, sem chamar outros agentes.' ;;
