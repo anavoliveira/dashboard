@@ -6,11 +6,26 @@ Painel local para acompanhar e disparar agentes (Claude Code, Devin) no trabalho
 - `ponte/`: a ponte local (`ponte.ps1`), o atalho para ligar (`iniciar-ponte.cmd`) e a configuração (`ponte.config.json`).
 - `skill/bancada/SKILL.md`: a skill para o Claude Code.
 
-## Como ligar
+## Rodar no notebook (Windows)
+
+No PowerShell, numa pasta sua (por exemplo Documentos):
+
+```powershell
+git clone https://github.com/anavoliveira/dashboard.git Bancada
+cd Bancada
+.\ponte\iniciar-ponte.cmd
+start .\bancada.html
+```
+
+Depois, no painel: Agentes > Escolher pasta > bancada-dados > Testar a ponte. Os detalhes estão abaixo.
+
+Para atualizar depois: `git pull` dentro da pasta Bancada.
+
+## Como ligar, passo a passo
 
 ```text
 
-1. Extraia este zip numa pasta sua, por exemplo Documentos\Bancada.
+1. Clone o repositório (comando acima) ou baixe o zip pelo GitHub e extraia numa pasta sua, por exemplo Documentos\Bancada.
 2. Se o Windows avisar que os arquivos vieram da internet: botão direito em
    ponte\ponte.ps1 e em ponte\iniciar-ponte.cmd > Propriedades > marque Desbloquear > OK.
 3. Crie a pasta bancada-dados dentro da sua pasta de usuário
