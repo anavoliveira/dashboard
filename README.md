@@ -1,4 +1,16 @@
-# Bancada
+# Workdash
+
+Painel local de trabalho com um time de agentes do Claude Code. Abre no Edge ou no Chrome.
+
+1. Clone ou copie esta pasta para dentro do vault `Tudo` do Obsidian, com o nome `Workdash`.
+2. Rode `iniciar-time.cmd` uma vez. Precisa do Git para Windows.
+3. Abra `Workdash.html`, vá em Mais > Agentes > Escolher pasta e selecione `dados`.
+
+O passo a passo completo está em [LEIA-ME.md](LEIA-ME.md). A pasta `dados` não vai para o GitHub.
+
+## Versão anterior
+
+### Bancada
 
 Painel local para acompanhar e disparar agentes (Claude Code, Devin) no trabalho, com uma ponte em PowerShell que roda no Windows.
 

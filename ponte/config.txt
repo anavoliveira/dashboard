@@ -1,0 +1,8 @@
+# Janela do gerente: cmd ou gitbash
+terminal=cmd
+
+# Pasta dos dados (a mesma que voce escolhe no painel)
+dados=../dados
+
+# Um repositorio por linha. Exemplo:
+# repositorio=C:\repos\meu-repo

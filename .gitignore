@@ -1,0 +1,4 @@
+dados/
+.claude/agents*
+.claude/skills*
+.claude/settings.local.json

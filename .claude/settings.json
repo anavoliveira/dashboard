@@ -1,0 +1,102 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh run watch *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr diff *)",
+      "Bash(aws sts get-caller-identity *)",
+      "Edit(/dados/time/**)",
+      "Read(/dados/**)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh run rerun *)",
+      "Bash(gh workflow run *)",
+      "Bash(gh api *)",
+      "Edit(/agentes/**)",
+      "Edit(/skills/**)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(gh pr review *)",
+      "Bash(gh repo delete *)",
+      "Bash(aws * create-*)",
+      "Bash(aws * update-*)",
+      "Bash(aws * put-*)",
+      "Bash(aws * delete-*)",
+      "Bash(aws * terminate-*)",
+      "Bash(aws * start-*)",
+      "Bash(aws * stop-*)",
+      "Bash(aws * invoke*)",
+      "Bash(aws s3 rm *)",
+      "Bash(aws s3 cp *)",
+      "Bash(aws s3 mv *)",
+      "Bash(aws s3 sync *)",
+      "Bash(aws secretsmanager get-secret-value *)",
+      "Bash(aws ssm get-parameter*)",
+      "Read(~/.aws/**)",
+      "Read(~/.workdash/**)",
+      "Bash(aws configure *)",
+      "Bash(gh pr merge * --admin*)",
+      "Bash(gh pr merge * --auto*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/aviso-encerrar.sh\"",
+            "asyncRewake": true,
+            "timeout": 86400
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "engenheiro|devops|validador-aws|revisor-final",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/tempo.sh\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "engenheiro|devops|validador-aws|revisor-final",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/tempo.sh\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava-merge.sh\"",
+            "timeout": 40
+          }
+        ]
+      }
+    ]
+  }
+}
