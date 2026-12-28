@@ -194,52 +194,8 @@ var MO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']
 function fmtDay(iso){if(!iso)return '';var p=iso.split('-');var d=new Date(+p[0],p[1]-1,+p[2]);var t=localISO(new Date());if(iso===t)return 'Hoje';if(iso===dayOffset(1))return 'Amanhã';if(iso===dayOffset(-1))return 'Ontem';return WD[d.getDay()]+', '+d.getDate()+' '+MO[d.getMonth()]}
 function fmtStamp(s){if(!s)return '';var p=s.split('T');return fmtDay(p[0])+(p[1]?' '+p[1].slice(0,5):'')}
 
-function seed(){
-  var t1=uid(),t2=uid(),t3=uid(),t4=uid(),w1=uid(),w2=uid(),w3=uid(),p1=uid();
-  return {
-    v:1,
-    projects:[{id:p1,name:'Validação automática da esteira',status:'ativo',objetivo:'Nenhum modelo vai para produção sem passar pelas métricas mínimas.',descricao:'Exemplo. Etapa nova na esteira de treino que compara as métricas com o mínimo combinado e bloqueia o deploy quando não passa.',inicio:dayOffset(-10),fim:dayOffset(20),dificuldade:'media',tags:['esteira','ml','validação'],repos:[{label:'repositorio-de-teste',url:'https://github.com/'}],prs:[],aws:[{nome:'Conta de dev',id:'000000000000'}]}],
-    tasks:[
-      {id:t1,projectId:p1,title:'Nova etapa de validação na esteira',status:'doing',created:dayOffset(-6),doneAt:null,notes:'Exemplo. Adicionar checagem de métricas antes do deploy.',
-        subtasks:[{id:uid(),t:'Definir métricas mínimas',done:true},{id:uid(),t:'Criar step no workflow',done:true},{id:uid(),t:'Testar no repositório de teste',done:true},{id:uid(),t:'Validar na AWS',done:false,subs:[{id:uid(),t:'Conferir modelo registrado',done:false},{id:uid(),t:'Conferir endpoint',done:false}]},{id:uid(),t:'Abrir PR',done:false}],
-        links:[{label:'Workflow',url:'https://github.com/'}],prs:[{id:uid(),title:'Adiciona etapa de validação',url:'https://github.com/',state:'aberto'}]},
-      {id:t2,projectId:p1,title:'Ajustar testes de integração',status:'todo',created:dayOffset(-3),doneAt:null,notes:'',
-        subtasks:[{id:uid(),t:'Listar testes instáveis',done:true},{id:uid(),t:'Corrigir mocks',done:false},{id:uid(),t:'Rodar 3 vezes seguidas',done:false},{id:uid(),t:'Atualizar documentação',done:false}],links:[]},
-      {id:t3,title:'Documentar a esteira de deploy',status:'done',created:dayOffset(-10),doneAt:dayOffset(-2)+'T16:20',notes:'',
-        subtasks:[{id:uid(),t:'Fluxo geral',done:true},{id:uid(),t:'Permissões',done:true}],links:[{label:'Doc',url:'https://example.com/'}]},
-      {id:t4,title:'Revisar alarmes da esteira',status:'doing',created:dayOffset(-1),doneAt:null,notes:'',
-        subtasks:[{id:uid(),t:'Listar alarmes atuais',done:false},{id:uid(),t:'Propor novos limites',done:false}],links:[]}
-    ],
-    workflows:[
-      {id:w1,name:'treino-modelo',repo:'org/repositorio-de-teste',cmd:'gh workflow run {nome}.yml --repo {repo} --ref main'},
-      {id:w2,name:'deploy-endpoint',repo:'org/repositorio-de-teste',cmd:'gh workflow run {nome}.yml --repo {repo} --ref main'},
-      {id:w3,name:'checagem-dados',repo:'org/repositorio-de-teste',cmd:'gh workflow run {nome}.yml --repo {repo} --ref dev'}
-    ],
-    runs:[
-      {id:uid(),wfId:w2,status:'passou',at:dayOffset(-1)+'T17:05',url:'',note:'Validado na AWS'},
-      {id:uid(),wfId:w3,status:'falhou',at:dayOffset(0)+'T09:12',url:'',note:'Falhou no passo 3'},
-      {id:uid(),wfId:w1,status:'rodando',at:dayOffset(0)+'T09:40',url:'',note:'Aguardando validação na AWS',taskId:t1},
-      {id:uid(),wfId:w1,status:'falhou',at:dayOffset(-2)+'T11:15',url:'',note:'Métrica abaixo do mínimo',taskId:t1},
-      {id:uid(),wfId:w1,status:'passou',at:dayOffset(-1)+'T10:02',url:'',note:'',taskId:t1}
-    ],
-    diagrams:[
-      {id:uid(),name:'Fluxo de deploy',kind:'Mermaid',taskId:t3,url:'',img:'',createdAt:dayOffset(-2)+'T15:00'},
-      {id:uid(),name:'Contas e permissões AWS',kind:'Imagem',taskId:null,url:'',img:'',createdAt:dayOffset(-8)+'T11:00'}
-    ],
-    meetings:[
-      {id:uid(),title:'Daily do time',date:dayOffset(0),time:'10:00',pauta:'',ata:'',prereqs:[]},
-      {id:uid(),title:'Alinhamento de esteiras',date:dayOffset(0),time:'14:30',pauta:'Mostrar a nova etapa de validação.\nDecidir a frequência do retreino.',ata:'',prereqs:[
-        {id:uid(),kind:'teste',refId:w2},
-        {id:uid(),kind:'tarefa',refId:t1},
-        {id:uid(),kind:'livre',label:'Levar números de custo do mês',manualDone:true,doneAt:dayOffset(-1)+'T18:00'}]},
-      {id:uid(),title:'Revisão de arquitetura',date:dayOffset(1),time:'11:00',pauta:'',ata:'',prereqs:[
-        {id:uid(),kind:'desenho',refId:t1},
-        {id:uid(),kind:'teste',refId:w3}]},
-      {id:uid(),title:'Revisão de deploy',date:dayOffset(-1),time:'15:00',pauta:'',ata:'Exemplo de ata.\n\nDecisões\n- O retreino passa a ser mensal, com validação automática antes do deploy.\n- A checagem de dados roda antes do treino.\n\nPróximos passos\n- Documentar a esteira de deploy.\n- Revisar os alarmes da esteira.',prereqs:[]}
-    ],
-    ui:{view:'home',project:p1,meeting:null,task:null,mtab:'prep',form:{kind:'tarefa'},q:''}
-  };
-}
+/* o painel nasce vazio */
+function seed(){return {v:1,projects:[],tasks:[],workflows:[],runs:[],diagrams:[],meetings:[],ui:{view:'home',meeting:null,task:null,mtab:'prep',form:{kind:'tarefa'},q:''}}}
 function load(){
   try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);if(d&&d.tasks)return normalize(d)}}catch(e){}
   return normalize(seed());
@@ -618,7 +574,7 @@ var A={
   exportar:function(){var data=JSON.parse(JSON.stringify(S));var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='workdash-backup-'+localISO(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)},
   importar:function(){document.getElementById('fileBackup').click()},
   ics:function(){document.getElementById('fileIcs').click()},
-  limpar:function(){if(!confirm('Apagar todos os dados deste navegador e começar do zero? Exporte um backup antes, se quiser guardar.'))return;S=normalize({v:1,projects:[],tasks:[],workflows:[],runs:[],diagrams:[],meetings:[],ui:{view:'home',meeting:null,task:null,mtab:'prep',form:{kind:'tarefa'},q:''}});save();render()}
+  limpar:function(){if(!confirm('Apagar tudo e começar do zero? Histórias, tarefas, reuniões, desenhos, times e contas AWS saem do painel. Antes, eu baixo um backup para a pasta Downloads.'))return;A.exportar();var dir=S.agent&&S.agent.dirName;S=normalize(seed());S.agent.dirName=dir||'';save();render()}
 };
 var C={
   taskStatus:function(el){var t=byId(S.tasks,el.dataset.id);t.status=el.value;t.doneAt=el.value==='done'?(t.doneAt||nowISO()):null;save();render()},
