@@ -17,6 +17,6 @@ description: Encerra o trabalho por hoje sem perder nada. Junta o status de cada
        **Pela metade:** ...
 
 4. **Escreva a visão geral** em `status/gerente.md`, no mesmo formato e mais curta: em que ambiente está, o que já foi aprovado, riscos, decisões que dependem da Ana e por onde começar amanhã.
-5. Atualize `tarefa.md` e registre os tempos que faltam com a skill `estimativa`.
+5. Atualize `tarefas.json` (a tarefa parada no meio fica em `doing`, com a situação na `nota`) e `tarefa.md`, e registre os tempos que faltam com a skill `estimativa`.
 6. **Por último**, grave `resumo.json` com `"situacao":"pausada"`, `pendente` e a estimativa do que falta. É esse arquivo que avisa o painel que terminou.
 7. Diga à Ana, em até 5 linhas, onde parou e o que fica para amanhã, e que ela já pode fechar a janela.

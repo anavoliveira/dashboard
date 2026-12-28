@@ -28,6 +28,7 @@ O painel (`Workdash.html`), o time de agentes e os dados ficam todos nesta pasta
 3. Abra a história no painel:
    - **Refinar com o gerente:** abre a janela dele. Vocês definem objetivo, passos, resultado final e estimativa. Nada é executado.
    - **Executar com o time:** aparece quando o plano está pronto. O gerente coordena os outros.
+   - **Validar:** no quadro, em Tarefas, o time leva cada tarefa até a coluna Validar, com os links de PR e commit. Você aprova, e ela vai para Feito, ou devolve dizendo o que mudar. O gerente lê a sua resposta no próximo passo dele.
    - **Encerrar por hoje:** o gerente junta o status de cada agente. Espere aparecer Pausada antes de fechar a janela.
    - **Continuar tarefa:** abre uma sessão nova, que parte dos status anotados.
 

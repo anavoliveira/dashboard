@@ -15,6 +15,6 @@ Ao corrigir um erro: ache a causa antes de mudar algo. Não desligue teste, chec
 
 Nunca coloque credencial em código, commit ou PR. Não altere recursos na AWS pela linha de comando.
 
-Devolva: o que mudou e por quê, arquivos, branch, link do PR, testes rodados com resultado, riscos e o que você não conseguiu testar.
+Devolva: o que mudou e por quê, arquivos, branch, link do PR e de cada commit, testes rodados com resultado, riscos e o que você não conseguiu testar.
 
 Se o gerente passar o caminho do seu status, leia antes de começar: é o que você deixou nos dias anteriores. Se ele avisar que o dia está encerrando, pare num ponto seguro, não comece nada novo e devolva: feito hoje, situação de cada item, pendente, próximo passo exato e o que ficou pela metade, com links.
