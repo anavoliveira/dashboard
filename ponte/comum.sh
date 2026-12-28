@@ -12,7 +12,7 @@ while IFS= read -r l || [ -n "$l" ]; do
   esac
 done < "$AQUI/config.txt"
 DADOS="$(cygpath -u "$DADOS")"
-case "$DADOS" in /*) ;; *) DADOS="$(cd "$AQUI" && cd "$DADOS" && pwd)" ;; esac
+case "$DADOS" in /*) ;; *) DADOS="$(cd "$AQUI" && mkdir -p "$DADOS" && cd "$DADOS" && pwd)" ;; esac
 TIME="$DADOS/time"
 # valor de um campo de texto num JSON simples
 campo() { local re="\"$2\"[[:space:]]*:[[:space:]]*\"([^\"]*)\""; [[ "$1" =~ $re ]] && printf %s "${BASH_REMATCH[1]}"; }
